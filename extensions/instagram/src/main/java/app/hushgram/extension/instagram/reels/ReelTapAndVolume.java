@@ -80,6 +80,9 @@ public final class ReelTapAndVolume {
     /** When the last finger came up on the play icon it went down on, in uptime, or {@link #NO_TAP}. Main thread. */
     private static long iconTapUp = NO_TAP;
 
+    /** Set when {@link #muteInsteadOfPause} found the tap was a hold's lift, for {@link #keepPlaying} to drop it. Main thread. */
+    private static boolean liftDropped;
+
     /** What {@link HookStatus} counts for the volume keys: a volume up whose unmute was skipped. */
     static final String VOLUME_KEPT_MUTED = "volume ups kept muted";
 
@@ -165,12 +168,19 @@ public final class ReelTapAndVolume {
         return held == null ? null : held.get();
     }
 
+    /** The Reels controller that started a reel last, the one on screen, for {@link ReelHoldToPause}. */
+    @Nullable
+    static Object controllerOnScreen() {
+        return controller();
+    }
+
     /** Forgets the controller, the play icon's id and the last tap on it. For tests. */
     static void forget() {
         onScreen = null;
         ids.clear();
         pressed.setEmpty();
         iconTapUp = NO_TAP;
+        liftDropped = false;
     }
 
     @VisibleForTesting
@@ -187,6 +197,8 @@ public final class ReelTapAndVolume {
      * never throws.
      */
     public static void touch(@Nullable Activity activity, @Nullable MotionEvent event) {
+        // Hold a reel to pause reads the same touches, and never throws either.
+        ReelHoldToPause.touch(activity, event);
         try {
             if (event == null) return;
             switch (event.getActionMasked()) {
@@ -268,6 +280,12 @@ public final class ReelTapAndVolume {
     public static boolean muteInsteadOfPause() {
         try {
             HookStatus.invoked(FamilyNames.REEL_TAP_AND_VOLUME);
+            // The lift of a hold that paused the reel: keepPlaying, asked next, drops the tap.
+            if (ReelHoldToPause.liftTap(SystemClock.uptimeMillis())) {
+                liftDropped = true;
+                Logger.printDebug(() -> "Reel tap: the lift of a hold, dropped");
+                return false;
+            }
             if (!Utils.settingsReady()) return false;
             ReelTapChoice choice = Settings.REEL_TAP_CHOICE.get();
             if (choice == ReelTapChoice.MUTE) {
@@ -295,6 +313,10 @@ public final class ReelTapAndVolume {
      */
     public static boolean keepPlaying() {
         try {
+            if (liftDropped) {
+                liftDropped = false;
+                return true;
+            }
             if (!Utils.settingsReady() || Settings.REEL_TAP_CHOICE.get() != ReelTapChoice.KEEP_PLAYING) return false;
             if (onPlayIcon(SystemClock.uptimeMillis())) {
                 HookStatus.counted(FamilyNames.REEL_TAP_AND_VOLUME, TAP_ON_PLAY_ICON);

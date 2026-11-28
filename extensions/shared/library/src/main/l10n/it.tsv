@@ -3124,3 +3124,6 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	Seleziona tutto in La tua attività
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	Aggiunge Seleziona tutto accanto a Seleziona nelle griglie di foto e video di La tua attività, come i tuoi post, reel e Mi piace. Compare appena ne spunti uno. Si limita a spuntarli. Non sparisce nulla finché non premi tu Elimina o Non mi piace più.
+# context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
+Hold a reel to pause	Tieni premuto un reel per metterlo in pausa
+Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	Tieni premuto il centro di un reel per metterlo in pausa e lascia per riprenderlo. Tenere premuto il bordo lo riproduce ancora a 2x. Scegli Disattiva l'audio per un tocco così un tocco toglie l'audio.

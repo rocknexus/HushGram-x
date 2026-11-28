@@ -49,6 +49,12 @@ final class PlaybackCategory {
                 playback.addPreference(reelTapChoiceRow(context));
                 playback.addPreference(toggle(context, Settings.KEEP_REELS_MUTED, L10n.t("Keep reels muted on the volume keys"),
                         L10n.t("Volume up still raises the phone's volume, but a muted reel stays muted until you unmute it.")));
+                // The pause and resume are the ones Control the reel above comments fills in.
+                if (build.contains(PatchFamily.REEL_ABOVE_COMMENTS)) {
+                    playback.addPreference(toggle(context, Settings.REEL_HOLD_TO_PAUSE, L10n.t("Hold a reel to pause"),
+                            L10n.t("Press and hold the middle of a reel to pause it, and let go to play it again. "
+                                    + "Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.")));
+                }
             }
             if (build.contains(PatchFamily.REEL_SOUND)) {
                 playback.addPreference(toggle(context, Settings.START_REELS_WITH_SOUND, L10n.t("Start reels with sound"),

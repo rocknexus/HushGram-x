@@ -3123,3 +3123,6 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	내 활동에서 모두 선택
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	내 활동의 사진 및 동영상 그리드(내 게시물, 릴스, 좋아요 등)에서 선택 옆에 모두 선택을 추가합니다. 하나를 선택하면 나타납니다. 선택 표시만 합니다. 직접 삭제나 좋아요 취소를 누르기 전에는 아무것도 사라지지 않습니다.
+# context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
+Hold a reel to pause	길게 눌러 릴스 일시정지
+Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	릴스 가운데를 길게 누르면 일시정지되고, 손을 떼면 다시 재생됩니다. 가장자리를 길게 누르면 여전히 2x로 재생됩니다. 탭 동작을 음소거로 고르면 탭으로 음소거할 수 있습니다.

@@ -5202,6 +5202,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_keep_reels_muted", FALSE);
 
     /**
+     * Holding a finger still on the middle of a reel pauses it, and letting go plays it again
+     * ({@link app.hushgram.extension.instagram.reels.ReelHoldToPause}). The edges keep Instagram's own
+     * hold at 2x. Read on each touch, so off or paused, a hold is Instagram's again. Off to start.
+     */
+    public static final BooleanSetting REEL_HOLD_TO_PAUSE =
+            new BooleanSetting("hushgram_reel_hold_to_pause", FALSE);
+
+    /**
      * A reel opened from a post on Home starts with its sound on, through Instagram's own audio
      * state, when the phone's ringer is on and its volume is up, and Home is muted again on the way
      * back ({@link app.hushgram.extension.instagram.reels.ReelSound}). Off to start.

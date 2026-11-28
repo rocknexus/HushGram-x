@@ -2660,3 +2660,6 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	تحديد الكل في نشاطك
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	يضيف تحديد الكل بجانب تحديد في شبكات الصور والفيديوهات في نشاطك، مثل منشوراتك ومقاطع Reels والإعجابات. يظهر بعد أن تحدد عنصرًا واحدًا. هو يحددها فقط، ولا يُحذف شيء حتى تضغط حذف أو إلغاء الإعجاب بنفسك.
+# context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
+Hold a reel to pause	اضغط مطولًا لإيقاف Reel مؤقتًا
+Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	اضغط مطولًا على منتصف المقطع لإيقافه مؤقتًا، وارفع إصبعك لتشغيله من جديد. الضغط المطوّل على حافته لا يزال يشغّله بسرعة 2x. اختر كتم الصوت للنقرة لتحصل على النقر لكتم الصوت.

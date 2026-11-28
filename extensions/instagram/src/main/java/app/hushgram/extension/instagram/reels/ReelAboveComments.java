@@ -365,6 +365,20 @@ public final class ReelAboveComments {
         }
     }
 
+    /**
+     * Whether the comments sheet that moved last is open now, for {@link ReelHoldToPause}, which
+     * leaves the reel above an open sheet to this class. False when no sheet has moved. Never throws.
+     */
+    static boolean sheetOpenNow() {
+        try {
+            WeakReference<Object> last = lastSheet;
+            Object manager = last == null ? null : last.get();
+            return manager != null && access.open(manager);
+        } catch (Throwable failure) {
+            return false;
+        }
+    }
+
     // ------------------------------------------------------------------ the rule
 
     private static boolean on() {

@@ -3127,3 +3127,6 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	在“你的动态”中全选
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	在“你的动态”的照片和视频网格中，于“选择”旁添加“全选”，例如你的帖子、Reels 和赞过的内容。勾选一项后就会出现。它只会勾选项目。在你自己点按“删除”或“取消赞”之前，什么都不会消失。
+# context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
+Hold a reel to pause	按住 Reel 即可暂停
+Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	按住 Reel 中间即可暂停，松开就会继续播放。按住边缘仍会以 2x 播放。点按动作选择静音，就能点一下静音。
