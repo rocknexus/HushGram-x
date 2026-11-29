@@ -58,8 +58,17 @@ internal object AppCompatibilities {
     const val INSTAGRAM_TARGET_VERSION_CODE_ARMEABI_V7A = 386314340
     const val INSTAGRAM_TARGET_VERSION_CODE_X86_64 = 386314286
 
+    /**
+     * The arm64-v8a build this fork tells Manager to expect: 386314284, the 457.0.0.55.73 build its
+     * owner's phone has. It's another build of the same release, and the patches weren't read against
+     * it here. Each fingerprint still has to match exactly one method, so a build whose code differs
+     * stops patching with a message, as any unknown build does. Upstream declares
+     * [INSTAGRAM_TARGET_VERSION_CODE] instead.
+     */
+    const val INSTAGRAM_DECLARED_ARM64_VERSION_CODE = 386314284
+
     val INSTAGRAM_TARGET_VERSION_CODES = mapOf(
-        SupportedAbi.ARM64_V8A to INSTAGRAM_TARGET_VERSION_CODE,
+        SupportedAbi.ARM64_V8A to INSTAGRAM_DECLARED_ARM64_VERSION_CODE,
         SupportedAbi.ARMEABI_V7A to INSTAGRAM_TARGET_VERSION_CODE_ARMEABI_V7A,
         SupportedAbi.X86_64 to INSTAGRAM_TARGET_VERSION_CODE_X86_64,
     )
