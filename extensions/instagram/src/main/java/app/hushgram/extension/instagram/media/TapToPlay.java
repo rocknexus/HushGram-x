@@ -525,6 +525,15 @@ public final class TapToPlay {
         return Utils.settingsReady() && Settings.TAP_TO_PLAY.get();
     }
 
+    /** Whether Tap to play holds reels for a tap now, for Start reels from chats. Never throws. */
+    public static boolean holdsReels() {
+        try {
+            return onInReels();
+        } catch (Throwable failure) {
+            return false;
+        }
+    }
+
     /** On, and the choice of where holds starts in the Reels viewer. */
     private static boolean onInReels() {
         return on() && scope().covers(Surface.REELS);

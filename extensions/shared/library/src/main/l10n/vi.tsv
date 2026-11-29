@@ -3042,3 +3042,6 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 # context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
 Hold a reel to pause	Giữ reel để tạm dừng
 Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	Nhấn giữ giữa reel để tạm dừng và thả tay để phát tiếp. Giữ ở cạnh vẫn phát ở tốc độ 2x. Chọn Tắt tiếng cho thao tác chạm để chạm là tắt tiếng.
+# context: Playback > Start reels from chats. A chat is a conversation in Messages.
+Start reels from chats	Bắt đầu phát reel từ đoạn chat
+A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens.	Reel bạn mở từ đoạn chat mà bị đứng ở khung hình đầu tiên sẽ bắt đầu phát ngay sau khi mở.

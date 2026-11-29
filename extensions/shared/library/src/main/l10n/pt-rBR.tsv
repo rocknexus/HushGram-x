@@ -3127,3 +3127,6 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 # context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
 Hold a reel to pause	Segure um reel para pausar
 Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	Toque e segure o meio de um reel para pausá-lo e solte para continuar. Segurar a borda ainda reproduz em 2x. Escolha Silenciar para um toque e o toque passa a silenciar.
+# context: Playback > Start reels from chats. A chat is a conversation in Messages.
+Start reels from chats	Iniciar reels das conversas
+A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens.	Um reel que você abre de uma conversa e fica congelado no primeiro quadro começa a tocar um instante depois de abrir.

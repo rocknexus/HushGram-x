@@ -6,6 +6,7 @@ Every HushGram release, newest first.
 
 ### Features
 
+* `Start reels from chats` is new under Playback. A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens. Touching the reel or Tap to play holding reels leaves it as it is. Starts on.
 * `Hold a reel to pause` is new under Playback. Hold the middle of a reel to pause it and let go to play it again. Holding the edge still plays it at 2x. With Mute picked for a tap, you get tap to mute and hold to pause. Starts off.
 * `Let Instagram close after account checks` is new under Battery. Instagram never answers your phone's account checks, so Android keeps it running up to 15 minutes, even swiped away. This answers at once. Starts off. Reported in #341.
 * `Keep HDR on video uploads` is new under Playback. Instagram makes HDR videos SDR on some phones when it encodes them for upload. This keeps them HLG HDR on Android 13 and up. Experimental. Starts off. Asked for in #532.

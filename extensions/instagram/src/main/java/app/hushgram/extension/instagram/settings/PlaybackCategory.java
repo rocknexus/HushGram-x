@@ -54,6 +54,12 @@ final class PlaybackCategory {
                     playback.addPreference(toggle(context, Settings.REEL_HOLD_TO_PAUSE, L10n.t("Hold a reel to pause"),
                             L10n.t("Press and hold the middle of a reel to pause it, and let go to play it again. "
                                     + "Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.")));
+                    // The tap in a chat comes from Swipe through a chat's reels' hook.
+                    if (build.contains(PatchFamily.CHAT_REELS)) {
+                        playback.addPreference(toggle(context, Settings.START_CHAT_REELS, L10n.t("Start reels from chats"),
+                                L10n.t("A reel you open from a chat that stays frozen on its first frame starts playing "
+                                        + "a moment after it opens.")));
+                    }
                 }
             }
             if (build.contains(PatchFamily.REEL_SOUND)) {

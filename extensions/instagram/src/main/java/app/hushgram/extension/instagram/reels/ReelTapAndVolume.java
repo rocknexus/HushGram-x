@@ -123,6 +123,8 @@ public final class ReelTapAndVolume {
     public static void resuming(@Nullable Object controller) {
         try {
             if (controller == null) return;
+            // Start reels from chats reads the controller before it's the one on screen.
+            ChatReelStart.resuming(controller);
             WeakReference<Object> held = onScreen;
             if (held == null || held.get() != controller) onScreen = new WeakReference<>(controller);
             // A new reel may start muted or with sound, so the icon reads it again.
@@ -197,8 +199,9 @@ public final class ReelTapAndVolume {
      * never throws.
      */
     public static void touch(@Nullable Activity activity, @Nullable MotionEvent event) {
-        // Hold a reel to pause reads the same touches, and never throws either.
+        // Hold a reel to pause and Start reels from chats read the same touches, and never throw either.
         ReelHoldToPause.touch(activity, event);
+        ChatReelStart.touch(activity, event);
         try {
             if (event == null) return;
             switch (event.getActionMasked()) {

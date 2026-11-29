@@ -5210,6 +5210,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_reel_hold_to_pause", FALSE);
 
     /**
+     * A reel opened from a chat that sits frozen on its first frame is started a moment after it
+     * opens ({@link app.hushgram.extension.instagram.reels.ChatReelStart}). A touch after it opens,
+     * or Tap to play holding reels, leaves it as it is. Read each time. On to start: it only starts a
+     * reel Instagram left frozen.
+     */
+    public static final BooleanSetting START_CHAT_REELS =
+            new BooleanSetting("hushgram_start_chat_reels", TRUE);
+
+    /**
      * A reel opened from a post on Home starts with its sound on, through Instagram's own audio
      * state, when the phone's ringer is on and its volume is up, and Home is muted again on the way
      * back ({@link app.hushgram.extension.instagram.reels.ReelSound}). Off to start.

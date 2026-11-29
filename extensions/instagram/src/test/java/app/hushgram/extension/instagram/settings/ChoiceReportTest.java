@@ -64,7 +64,7 @@ public class ChoiceReportTest {
     public void theReelTapLineSaysWhatATapDoes() {
         Settings.REEL_TAP_CHOICE.save(ReelTapChoice.PAUSE);
         assertEquals("Control taps and volume on Reels: on (hushgram_keep_reels_muted=off, hushgram_reel_hold_to_pause=off, "
-                        + "hushgram_reel_tap_choice=PAUSE)",
+                        + "hushgram_start_chat_reels=on, hushgram_reel_tap_choice=PAUSE)",
                 line(PatchFamily.REEL_TAP_AND_VOLUME));
     }
 

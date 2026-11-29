@@ -3127,3 +3127,6 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 # context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
 Hold a reel to pause	Tahan reel untuk menjeda
 Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	Tekan dan tahan bagian tengah reel untuk menjedanya, lalu lepaskan untuk memutarnya lagi. Menahan tepinya tetap memutarnya dengan 2x. Pilih Bisukan untuk ketukan agar ketukan membisukan.
+# context: Playback > Start reels from chats. A chat is a conversation in Messages.
+Start reels from chats	Putar reel dari chat
+A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens.	Reel yang kamu buka dari chat dan tetap membeku di bingkai pertamanya mulai diputar sesaat setelah terbuka.

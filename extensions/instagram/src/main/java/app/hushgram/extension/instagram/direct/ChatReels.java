@@ -747,6 +747,8 @@ public final class ChatReels {
             opening = message;
             openedAt = now;
             tapped();
+            // A reel this opens may sit frozen: Start reels from chats watches for it.
+            app.hushgram.extension.instagram.reels.ChatReelStart.chatTapped();
             ChatReelsNotice.opened(view);
             watch(message, view);
             return true;

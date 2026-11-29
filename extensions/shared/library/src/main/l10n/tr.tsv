@@ -3127,3 +3127,6 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 # context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
 Hold a reel to pause	Duraklatmak için reel'e basılı tut
 Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	Duraklatmak için bir reel'in ortasına basılı tutun, yeniden oynatmak için bırakın. Kenarına basılı tutmak yine 2x hızda oynatır. Dokununca sesi kapatmak için dokunma seçeneğinde Sessize al'ı seçin.
+# context: Playback > Start reels from chats. A chat is a conversation in Messages.
+Start reels from chats	Sohbetlerdeki reel'leri başlat
+A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens.	Bir sohbetten açtığınız ve ilk karesinde donup kalan bir reel, açıldıktan kısa süre sonra oynamaya başlar.

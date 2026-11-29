@@ -3130,3 +3130,6 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 # context: Playback > Hold a reel to pause. Mute is the tap choice's own word in this table.
 Hold a reel to pause	按住 Reel 即可暫停
 Press and hold the middle of a reel to pause it, and let go to play it again. Holding its edge still plays it at 2x. Pick Mute for a tap to get tap to mute.	按住 Reel 中間即可暫停，放開就會繼續播放。按住邊緣仍會以 2x 播放。點按動作選擇靜音，就能點一下靜音。
+# context: Playback > Start reels from chats. A chat is a conversation in Messages.
+Start reels from chats	開始播放聊天中的 Reels
+A reel you open from a chat that stays frozen on its first frame starts playing a moment after it opens.	從聊天開啟的 Reel 若停在第一個畫面，開啟後片刻就會開始播放。
