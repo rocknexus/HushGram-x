@@ -66,6 +66,7 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* `Swipe through a chat's reels` no longer moves a reply off the reel you opened from a chat. A reply typed there could go to a message the server drops, so nothing showed in the chat. Only a reel you swiped to from it gets its own message now.
 * Importing a big settings file no longer freezes Instagram. The settings page redid its whole list once for every setting in the file, so a file with hundreds of them could make Android offer to close Instagram. Reported in #341.
 * With Add the source on, a saved photo's post time is now marked as UTC. Without that, Android took it for your phone's local time, and the gallery left the photo's date taken empty. Reported in #792.
 * Saves still waiting their turn when Android closes Instagram are no longer lost without a word. Next time you open Instagram, it tells you how many stopped, as it already did for running saves. Reported in #792.

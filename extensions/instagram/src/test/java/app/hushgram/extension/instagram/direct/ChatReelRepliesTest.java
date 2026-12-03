@@ -9,6 +9,7 @@ import static app.hushgram.extension.instagram.direct.ViewerConfigs.CHAT;
 import static app.hushgram.extension.instagram.direct.ViewerConfigs.CHATS_BLEND;
 import static app.hushgram.extension.instagram.direct.ViewerConfigs.CLIPS_TAB;
 import static app.hushgram.extension.instagram.direct.ViewerConfigs.NO_CHAT;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -187,6 +188,19 @@ public class ChatReelRepliesTest {
         assertFalse("another reel", ChatReels.remembers("m3", "b2"));
         assertFalse("no reel", ChatReels.remembers(null, "b2"));
         assertFalse("Instagram quoted nothing", ChatReels.remembers("m2", null));
+    }
+
+    /**
+     * The reply to a reel opened from a chat stays on Instagram's message: only a message remembered
+     * under another reel marks a swiped reel whose reply needs moving. An unknown one is left alone.
+     */
+    @Test
+    public void aReplyIsOnlyMovedOffAnotherReelsMessage() {
+        ChatReels.rememberReply(here, "m1", "a1", first);
+        ChatReels.rememberReply(here, "m2", "b2", second);
+        assertEquals("a1 is m1's", "m1", ChatReels.reelOf("a1"));
+        assertEquals("b2 is m2's", "m2", ChatReels.reelOf("b2"));
+        assertNull("a message HushGram never saw", ChatReels.reelOf("zz"));
     }
 
     /** Only so many chats, reels of one chat and messages of one reel are kept. */

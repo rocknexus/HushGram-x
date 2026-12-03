@@ -508,8 +508,18 @@ public final class ChatReels {
         if (item == null) return null;
         String quoted = instagram == null ? null : messageOf(instagram);
         String media = mediaId(item);
+        // Instagram's info is only wrong when it quotes another reel's message: a reel swiped to from the
+        // one tapped. A message HushGram never remembered, or one of this reel's own, is Instagram's to
+        // answer. A guess there quoted a message the server doesn't take, and the reply vanished.
+        if (quoted != null && !quoted.isEmpty()) {
+            String owner = reelOf(quoted);
+            if (owner == null || owner.equals(media)) {
+                if (owner == null) HookStatus.counted(FamilyNames.CHAT_REELS, KEPT_UNKNOWN);
+                return null;
+            }
+        }
         Object remembered = reply(media, quoted);
-        if (remembered != null || remembers(media, quoted)) return remembered;
+        if (remembered != null) return remembered;
         return carried(quoted, ownMessage(item), ChatReels::messageOf);
     }
 
@@ -529,6 +539,22 @@ public final class ChatReels {
             Logger.printDebug(() -> "Chat reels: a swiped reel's reply bar answers the message the reel came with");
         }
         return built;
+    }
+
+    /** Counted when a reply keeps Instagram's message because no remembered chat holds it. */
+    static final String KEPT_UNKNOWN = "reply kept on Instagram's message, not one HushGram remembered";
+
+    /** The reel holding [message] in the chat remembered last that has it, or null when none does. */
+    @Nullable
+    static String reelOf(String message) {
+        synchronized (CHATS) {
+            for (int i = CHATS.size() - 1; i >= 0; i--) {
+                for (Map.Entry<String, Map<String, Object>> reel : CHATS.get(i).reels.entrySet()) {
+                    if (reel.getValue().containsKey(message)) return reel.getKey();
+                }
+            }
+            return null;
+        }
     }
 
     /** Whether the viewer's chat remembers [quoted], Instagram's message, as one of the reel [media]'s own. */
