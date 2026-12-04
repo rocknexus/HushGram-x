@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-04T14:52:49",
-  "description": "## [1.1.0](https://github.com/rocknexus/HushGram-x/releases/tag/hushgram-x-1.1.0)\n\nHushGram-X 1.1.0 is [HushGram 0.0.23](https://github.com/SysAdminDoc/HushGram/releases/tag/v0.0.23) plus the features below, for Instagram **457.0.0.55.73**. See [FEATURES.md](https://github.com/rocknexus/HushGram-x/blob/main/FEATURES.md) for details.\n\n### New\n* **HushGram-X features in settings.** HushGram settings open with a HushGram-X group holding the settings for every HushGram-X feature.\n* **Find in GIF search.** Press and hold a comment with a GIF and pick Find in GIF search to open Instagram's GIF search on that GIF's name. Part of **Save comment photo** (with **Copy comment**).\n* **Messages sent with reels.** A reel opened from a chat shows the message its sender wrote with it at the top. Tap to read it all, hold to copy. Part of **Swipe through a chat's reels**.\n\n### Changed\n* **Pin people on the share sheet:** pinned people get a small pin on their picture, and the pins list moved to HushGram-X features.\n",
-  "download_url": "https://github.com/rocknexus/HushGram-x/releases/download/hushgram-x-1.1.0/hushgram-x-1.1.0.mpp",
+  "created_at": "2026-12-04T22:10:28",
+  "description": "## [1.1.1](https://github.com/rocknexus/HushGram-x/releases/tag/hushgram-x-1.1.1)\n\nHushGram-X 1.1.1 is [HushGram 0.0.23](https://github.com/SysAdminDoc/HushGram/releases/tag/v0.0.23) plus HushGram-X's features, for Instagram **457.0.0.55.73**. See [FEATURES.md](https://github.com/rocknexus/HushGram-x/blob/main/FEATURES.md) for details.\n\n### Fixed\n* **Messages sent with reels** now shows the card on Instagram 457. In 1.1.0 it never showed, because the reel a message holds is read differently on 457. A message sent just before the reel (within 10 seconds) now counts too.\n",
+  "download_url": "https://github.com/rocknexus/HushGram-x/releases/download/hushgram-x-1.1.1/hushgram-x-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
