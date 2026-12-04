@@ -35,6 +35,7 @@ import app.hushgram.extension.instagram.settings.FamilyNames;
 import app.hushgram.extension.instagram.settings.ScreenColors;
 import app.hushgram.extension.instagram.settings.Settings;
 import app.hushgram.extension.shared.L10n;
+import app.hushgram.extension.shared.Logger;
 import app.hushgram.extension.shared.Utils;
 import app.hushgram.extension.shared.diagnostics.HookStatus;
 import app.hushgram.extension.shared.settings.HushgramPause;
@@ -65,6 +66,10 @@ public final class ChatReelsNotice {
     static final String SHOWN = "message after a chat reel pointed out";
     /** HushGram-X: a message sent with a reel shown over it. */
     static final String SAID = "message sent with a chat reel shown";
+    static final String SNAPSHOT_TAKEN = "chat's messages copied at a reel tap";
+    static final String SNAPSHOT_NO_LIST = "chat's messages not copied: no list held the tapped reel";
+    static final String SAID_NONE = "reel page with no message sent with it";
+    static final String SAID_NO_REEL = "reel page whose reel couldn't be read";
     /** How many lines of the message sent with a reel show before a tap shows the rest. */
     static final int MESSAGE_LINES = 3;
     static final String TAPPED = "tapped a message after a chat reel";
@@ -84,18 +89,26 @@ public final class ChatReelsNotice {
         @Nullable final String media;
         /** HushGram-X: its text, or null for none. */
         @Nullable final String text;
+        /** HushGram-X: its sender's user id, or null when unknown. */
+        @Nullable final String sender;
 
         Note(String id, long millis, boolean viewer, boolean reel, @Nullable String media) {
             this(id, millis, viewer, reel, media, null);
         }
 
         Note(String id, long millis, boolean viewer, boolean reel, @Nullable String media, @Nullable String text) {
+            this(id, millis, viewer, reel, media, text, null);
+        }
+
+        Note(String id, long millis, boolean viewer, boolean reel, @Nullable String media, @Nullable String text,
+                @Nullable String sender) {
             this.id = id;
             this.millis = millis;
             this.viewer = viewer;
             this.reel = reel;
             this.media = media;
             this.text = text;
+            this.sender = sender;
         }
     }
 
@@ -251,13 +264,31 @@ public final class ChatReelsNotice {
      */
     @Nullable
     static Note withReel(@Nullable String media) {
-        if (media == null) return null;
+        return withReel(media, null);
+    }
+
+    /**
+     * As {@link #withReel(String)}, looking first in the {@link #snapshot} of the chat's list, where the
+     * reel is found by [media] or by [message], the id of the chat message it came with.
+     */
+    @Nullable
+    static Note withReel(@Nullable String media, @Nullable String message) {
+        if (media == null && message == null) return null;
+        List<Note> copied = snapshot;
+        Note said = copied == null ? null : pairedIn(copied, media, message);
+        if (said != null) return said;
         List<Note> notes = viewersNotesSorted();
-        if (notes == null) return null;
+        return notes == null ? null : pairedIn(notes, media, message);
+    }
+
+    /** The message sent with the reel [media], or held by the message [message], among [notes], oldest first; or null. */
+    @Nullable
+    private static Note pairedIn(List<Note> notes, @Nullable String media, @Nullable String message) {
         Note said = null;
         for (int i = 0; i < notes.size(); i++) {
             Note note = notes.get(i);
-            if (!note.reel || !sameMedia(media, note.media)) continue;
+            boolean ours = message != null ? message.equals(note.id) : note.reel && sameMedia(media, note.media);
+            if (!ours) continue;
             if (note.text != null) {
                 said = note;
                 continue;
@@ -273,7 +304,9 @@ public final class ChatReelsNotice {
 
     /** Whether [other] could be the message sent with [reel]: a message with text, not a reel, from the reel's sender. */
     private static boolean sentWith(Note reel, @Nullable Note other) {
-        return other != null && !other.reel && other.viewer == reel.viewer && other.text != null;
+        if (other == null || other.reel || other.text == null) return false;
+        if (reel.sender != null && other.sender != null) return reel.sender.equals(other.sender);
+        return other.viewer == reel.viewer;
     }
 
     /** The viewer's chat's notes oldest first, or null when it has none. */
@@ -367,6 +400,119 @@ public final class ChatReelsNotice {
     /** A tap on [view], a bubble in a chat, is about to open its media. */
     static void opened(@Nullable View view) {
         bubble = view == null ? null : new WeakReference<>(view);
+        // HushGram-X: copy the chat's messages now, while its list still holds them.
+        if (view != null && saidOn()) {
+            snapshot = null;
+            handler().post(ChatReelsNotice::takeSnapshot);
+        }
+    }
+
+    /**
+     * HushGram-X: the chat's messages as its list held them when a reel was last tapped there, oldest
+     * first, or null before any. Kept on the phone's memory only, and replaced at the next tap.
+     */
+    @Nullable private static volatile List<Note> snapshot;
+
+    /** Reads the snapshot's messages: each one's id, sender, text, time and the media it shares, in place of its kind. */
+    static final ChatHistory.Reader SNAPSHOT_READER = new ChatHistory.Reader() {
+        @Override public boolean isMessage(Object candidate) {
+            return ChatReelsNotice.isMessage(candidate);
+        }
+
+        @Override public String id(Object message) {
+            return ChatReels.itemId(message);
+        }
+
+        @Override public String sender(Object message) {
+            return ChatReels.senderId(message);
+        }
+
+        @Override public String text(Object message) {
+            return textIn(message);
+        }
+
+        @Override public String time(Object message) {
+            return timeOf(message);
+        }
+
+        /** The id of the media the message shares, carried in the kind's place. */
+        @Override public String kind(Object message) {
+            return sharedIn(message);
+        }
+
+        @Override public boolean sentByViewer(Object message) {
+            return ChatReels.sentByViewer(message);
+        }
+    };
+
+    /** Copies the tapped chat's messages into {@link #snapshot}. Never throws. */
+    static void takeSnapshot() {
+        try {
+            View list = chatListOfBubble();
+            if (list == null) list = chatListBehindViewer();
+            if (list == null) {
+                HookStatus.counted(FamilyNames.CHAT_REELS, SNAPSHOT_NO_LIST);
+                return;
+            }
+            List<ChatHistory.Entry> entries = new ChatPager.ListSource(list, SNAPSHOT_READER).entries();
+            snapshot = notesOf(entries);
+            int reels = 0;
+            for (Note note : snapshot) if (note.reel) reels++;
+            final int read = snapshot.size();
+            final int held = reels;
+            HookStatus.counted(FamilyNames.CHAT_REELS, SNAPSHOT_TAKEN);
+            Logger.printDebug(() -> "Chat reels: copied " + read + " of the chat's messages, " + held + " sharing media");
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
+        }
+    }
+
+    /** [entries], as {@link #SNAPSHOT_READER} read them, as notes oldest first. */
+    static List<Note> notesOf(List<ChatHistory.Entry> entries) {
+        List<Note> notes = new ArrayList<>();
+        for (ChatHistory.Entry entry : entries) {
+            if (entry.id == null) continue;
+            String media = entry.kind == null || entry.kind.isEmpty() ? null : entry.kind;
+            String text = entry.text == null || entry.text.trim().isEmpty() ? null : entry.text.trim();
+            notes.add(new Note(entry.id, entry.millis, entry.viewer, media != null, media, text, entry.sender));
+        }
+        Collections.sort(notes, (a, b) -> Long.compare(a.millis, b.millis));
+        return notes;
+    }
+
+    /** The chat list holding the bubble last tapped, shown or not, or null. */
+    @Nullable
+    private static View chatListOfBubble() {
+        WeakReference<View> tapped = bubble;
+        View at = tapped == null ? null : tapped.get();
+        for (; at != null; at = at.getParent() instanceof View ? (View) at.getParent() : null) {
+            if (ChatPager.ListSource.is(at.getClass(), ChatReelsExit.LIST_TYPE)) return at;
+        }
+        return null;
+    }
+
+    /**
+     * The biggest chat list in the window of the chat's Reels viewer on screen, shown or not, outside
+     * every Reels viewer: the chat the viewer covers. Null when there's none.
+     */
+    @Nullable
+    private static View chatListBehindViewer() {
+        View pager = ChatReelsExit.shownPager();
+        Activity owner = pager == null ? null : ChatReelsExit.ownerOf(pager);
+        View decor = owner == null || owner.getWindow() == null ? null : owner.getWindow().peekDecorView();
+        if (decor == null) return null;
+        List<View> lists = new ArrayList<>();
+        collect(decor, lists);
+        View best = null;
+        for (View list : lists) {
+            if (best == null || list.getHeight() * list.getWidth() > best.getHeight() * best.getWidth()) best = list;
+        }
+        return best;
+    }
+
+    /** Sets the snapshot, for tests. */
+    static void snapshotForTests(@Nullable List<Note> notes) {
+        snapshot = notes;
     }
 
     /**
@@ -379,7 +525,15 @@ public final class ChatReelsNotice {
         try {
             HookStatus.invoked(FamilyNames.CHAT_REELS);
             String media = controller == null || position < 0 ? null : mediaAt(controller, position);
-            Note said = media != null && saidOn() ? withReel(media) : null;
+            // HushGram-X: no tap was seen in a chat, so copy the chat the viewer covers.
+            if (snapshot == null && saidOn()) takeSnapshot();
+            // HushGram-X: the message the reel came with, for when its media can't be matched.
+            String message = controller == null || position < 0 || !saidOn() ? null : messageAt(controller, position);
+            Note said = saidOn() ? withReel(media, null) : null;
+            if (said == null && message != null) said = withReel(null, message);
+            if (said == null && saidOn()) {
+                HookStatus.counted(FamilyNames.CHAT_REELS, media == null && message == null ? SAID_NO_REEL : SAID_NONE);
+            }
             point(media != null && on() ? after(media, said) : null, said);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
@@ -396,6 +550,22 @@ public final class ChatReelsNotice {
         int token = ++pages;
         if (target == null && said == null && banner == null) return;
         handler().post(() -> show(target, said, token, SHOW_TRIES));
+    }
+
+    /** HushGram-X: the id of the chat message the reel at [position] of [controller]'s viewer came with, or null. */
+    @Nullable
+    private static String messageAt(Object controller, int position) {
+        try {
+            if (!ChatReels.viewsChat(configOf(controller))) return null;
+            Object adapter = adapterOf(controller);
+            if (adapter == null || position >= ChatReels.count(adapter)) return null;
+            Object item = ChatReels.item(adapter, position);
+            Object info = item == null ? null : ChatReels.ownMessage(item);
+            String id = info == null ? null : ChatReels.messageOf(info);
+            return id == null || id.isEmpty() ? null : id;
+        } catch (Throwable failure) {
+            return null;
+        }
     }
 
     /** The media id of the reel at [position] of [controller]'s viewer, when that viewer is a chat's. */

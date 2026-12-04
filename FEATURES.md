@@ -8,7 +8,7 @@ lists what HushGram-X adds; everything HushGram itself does is in [README.md](RE
 | [Pin people on the share sheet](#pin-people-on-the-share-sheet) | 1.0.0 | Long press someone to keep them at the top, marked with a small pin |
 | [HushGram-X features in settings](#hushgram-x-features-in-settings) | 1.1.0 | One settings section for everything on this list |
 | [Find in GIF search](#find-in-gif-search) | 1.1.0 | Open Instagram's GIF search on a comment GIF's name |
-| [Messages sent with reels](#messages-sent-with-reels) | 1.1.1 | See what someone wrote with a reel while you watch it |
+| [Messages sent with reels](#messages-sent-with-reels) | 1.1.2 | See what someone wrote with a reel while you watch it |
 
 **Install:** in Morphe Manager, go to **Sources > + > Remote** and add `github.com/rocknexus/HushGram-x`,
 or get `hushgram-x-<version>.mpp` from [Releases](https://github.com/rocknexus/HushGram-x/releases)
@@ -19,6 +19,7 @@ and add it under **Sources > + > Local**. Use it as your only Instagram source.
 
 | HushGram-X | Based on HushGram | Instagram |
 | --- | --- | --- |
+| 1.1.2 | 0.0.23 | 457.0.0.55.73 |
 | 1.1.1 | 0.0.23 | 457.0.0.55.73 |
 | 1.1.0 | 0.0.23 | 457.0.0.55.73 |
 | 1.0.0 | 0.0.23 | 457.0.0.55.73 |
@@ -75,8 +76,14 @@ reel while you watch it from the chat, including as you swipe through the chat's
 
 - **Which message:** the one the reel's sender wrote with it, sent right after the reel (within a
   minute) or just before it (within 10 seconds). A reel shared without a message shows no card.
-- **Fixed in 1.1.1:** in 1.1.0 the card never showed on Instagram 457, which doesn't say which reel a
-  message holds the way HushGram first read it; the reel is now read from the media the message shares.
+- **How it finds the message:** when you tap a reel in a chat, HushGram-X copies the chat's loaded
+  messages into memory (never to storage), pairs each reel with its sender's message next to it, and
+  matches the reel playing to that copy by the reel's media, or by the chat message it came with.
+  The copy is replaced at your next tap.
+- **History:** 1.1.0 and 1.1.1 found no message on Instagram 457; 1.1.2 reads it from the copy of
+  the chat instead.
+- **Checking it:** HushGram's hook status for Swipe through a chat's reels counts each copy taken,
+  each card shown, and each reel page with no message or with a reel it couldn't read.
 - **Use it:** tap the card to read a long message in full, tap again to fold it, or press and hold to
   copy it. If "Messages after a reel" is on, its banner skips the message already in the card.
 - **Needs:** the **Swipe through a chat's reels** patch, which this feature is part of. Turn on its
