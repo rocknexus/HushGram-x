@@ -692,12 +692,12 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "HushGram"
-        description = "HushGram patches for the Instagram app, built for Morphe. Hides ads, cleans tracking keys off the links you share, keeps usage events on your phone, and keeps a patched build from locking you out."
-        source = "https://github.com/SysAdminDoc/HushGram"
-        author = "SysAdminDoc"
-        contact = "https://github.com/SysAdminDoc/HushGram/issues"
-        website = "https://github.com/SysAdminDoc/HushGram"
+        name = "HushGram-X"
+        description = "HushGram-X: HushGram's patches for the Instagram app, built for Morphe, plus the extra features FEATURES.md lists. Hides ads, cleans tracking keys off the links you share, keeps usage events on your phone, and keeps a patched build from locking you out."
+        source = "https://github.com/rocknexus/HushGram-x"
+        author = "rocknexus, based on HushGram by SysAdminDoc"
+        contact = "https://github.com/rocknexus/HushGram-x/issues"
+        website = "https://github.com/rocknexus/HushGram-x"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }

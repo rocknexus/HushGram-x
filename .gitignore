@@ -79,6 +79,7 @@ Roadmap_Blocked.md
 *.md
 !README.md
 !CHANGELOG.md
+!FEATURES.md
 
 # One-off helper scripts never belong at the root
 /*.py
