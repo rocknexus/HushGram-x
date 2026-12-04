@@ -131,7 +131,8 @@ val hideShareSheetGroupPatch = bytecodePatch(
     name = "Hide group buttons on the share sheet",
     description = "Takes the New group button and the button that sends to several people as a group off the " +
         "share sheet, and lets you pick which of the round buttons under the people it shows and hide its search " +
-        "bar, or the people until you search. It can also turn on the row of people a long press on Share opens, and fill it. You can still start a group from your " +
+        "bar, or the people until you search. It can also turn on the row of people a long press on Share opens, and fill it. " +
+        "A long press on someone in the share sheet pins them to its top. You can still start a group from your " +
         "messages. All start off. Find them in HushGram settings > Sharing.",
 ) {
     category("Interaction")
@@ -149,6 +150,7 @@ val hideShareSheetGroupPatch = bytecodePatch(
         val quickSendKept = findQuickSendKeptOrWarn()
         val quickSendChecks = quickSendTest?.let { findQuickSendChecksOrWarn(it) }
         val quickSendFetch = findQuickSendFetchOrWarn()
+        val pins = findSharePinsOrWarn()
         guardGroupButton(sheet.build)
         guardGroupAction(sheet.reveals)
         guardGroupSend(send)
@@ -164,6 +166,7 @@ val hideShareSheetGroupPatch = bytecodePatch(
         quickSendTest?.let { answerFlagReads(it, QUICK_SEND_ON) }
         quickSendChecks?.let { tellQuickSendChecks(it) }
         quickSendKept?.let { askAboutKeptRow(it) }
+        pins?.let { hookSharePins(it) }
         enableStatus("shareSheet")
     }
 }

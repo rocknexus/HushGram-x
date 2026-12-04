@@ -133,6 +133,7 @@ import app.hushgram.extension.instagram.misc.MediaCache;
 import app.hushgram.extension.instagram.misc.NotificationGroups;
 import app.hushgram.extension.instagram.misc.SettingsRows;
 import app.hushgram.extension.instagram.misc.SpoofLocation;
+import app.hushgram.extension.instagram.share.SharePins;
 import app.hushgram.extension.instagram.share.ShareSheetActions;
 import app.hushgram.extension.instagram.share.SharingDomain;
 import app.hushgram.extension.instagram.stories.StoryBarThickness;
@@ -319,6 +320,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     static final String HIDDEN_CHATS_ROW = "hushgram_hidden_chats_row";
     /** The row that lists the chats pinned to the top of the inbox. */
     static final String PINNED_CHATS_ROW = "hushgram_pinned_chats_row";
+    /** The row that lists the people pinned to the top of the share sheet. */
+    static final String SHARE_PINS_ROW = "hushgram_share_pins_row";
     /** The row that sets or changes the HushGram PIN. */
     static final String CHANGE_PIN_ROW = "hushgram_change_pin_row";
     static final String HIDDEN_ACCOUNTS_ROW = "hushgram_hidden_accounts_row";
@@ -1081,7 +1084,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     belongs |= family == PatchFamily.SETTINGS_ROWS && Settings.HIDDEN_SETTINGS_ROWS.key.equals(key);
                     belongs |= family == PatchFamily.NOTIFICATION_GROUPS && Settings.MUTED_NOTIFICATION_CHANNELS.key.equals(key);
                     belongs |= family == PatchFamily.PROFILE_SUGGESTIONS && Settings.HIDDEN_NOTIFICATION_KINDS.key.equals(key);
-                    belongs |= family == PatchFamily.SHARE_SHEET && Settings.HIDDEN_SHARE_SHEET_BUTTONS.key.equals(key);
+                    belongs |= family == PatchFamily.SHARE_SHEET && (Settings.HIDDEN_SHARE_SHEET_BUTTONS.key.equals(key)
+                            || SHARE_PINS_ROW.equals(key));
                     belongs |= family == PatchFamily.PROFILE_TABS && (Settings.HIDDEN_PROFILE_TABS.key.equals(key)
                             || Settings.HIDDEN_OWN_PROFILE_TABS.key.equals(key));
                     belongs |= family == PatchFamily.MESSAGE_BOX && Settings.HIDDEN_MESSAGE_BOX_BUTTONS.key.equals(key);
@@ -7823,6 +7827,63 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         row.setEntryValues(values);
         row.setValue(Settings.HOLD_TIME.savedValue().name());
         return row;
+    }
+
+    /** The row that opens the list of people pinned to the top of the share sheet. */
+    Row sharePinsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(SHARE_PINS_ROW);
+        row.setPersistent(false);
+        row.setTitle(L10n.t("Pinned people on the share sheet"));
+        row.setSummary(L10n.t("Keeps the people you pick at the top of the share sheet. Long press someone there "
+                + "to pin them. Each account keeps its own pins, on this phone only."));
+        row.setOnPreferenceClickListener(tapped -> {
+            Context host = getActivity();
+            if (host == null) return true;
+            show(sharePinsList(host, this::allowMutation));
+            return true;
+        });
+        return row;
+    }
+
+    /**
+     * The people pinned to the top of the share sheet on the account you're signed in to, each with a
+     * check. Unchecking one unpins it at once, and checking it again pins it again, last.
+     */
+    private static AlertDialog.Builder sharePinsList(Context context, BooleanSupplier allowMutation) {
+        List<SharePins.Pin> pins = SharePins.saved();
+        AlertDialog.Builder builder = new AlertDialog.Builder(context).setTitle(L10n.t("Pinned people on the share sheet"));
+        if (pins.isEmpty()) {
+            builder.setMessage(L10n.t("Long press someone on the share sheet and pick Pin to the top."));
+        } else {
+            CharSequence[] names = new CharSequence[pins.size()];
+            boolean[] pinned = new boolean[pins.size()];
+            for (int i = 0; i < names.length; i++) {
+                names[i] = pins.get(i).label();
+                pinned[i] = true;
+            }
+            builder.setMultiChoiceItems(names, pinned, (dialog, which, checked) -> {
+                if (!allowMutation.getAsBoolean()) {
+                    setChecked((AlertDialog) dialog, which, !checked);
+                    return;
+                }
+                SharePins.Pin pin = pins.get(which);
+                if (checked) {
+                    if (!SharePins.add(pin.id, pin.name)) {
+                        notSaved((AlertDialog) dialog, which, false);
+                        return;
+                    }
+                    Utils.showToastShort(L10n.f("%1$s is pinned", L10n.isolate(pin.label())));
+                } else {
+                    if (!SharePins.remove(pin.id)) {
+                        notSaved((AlertDialog) dialog, which, true);
+                        return;
+                    }
+                    Utils.showToastShort(L10n.f("%1$s is unpinned", L10n.isolate(pin.label())));
+                }
+            });
+        }
+        return builder.setPositiveButton(L10n.t("OK"), null);
     }
 
     /** The row that opens the list of the share sheet's round buttons. Its summary names the ones left off. */

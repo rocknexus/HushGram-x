@@ -2461,6 +2461,15 @@ public class Settings extends BaseSettings {
             new StringSetting("hushgram_hidden_share_sheet_buttons", "");
 
     /**
+     * The people pinned to the top of the share sheet on this phone
+     * ({@link app.hushgram.extension.instagram.share.SharePins}), a line for each with the account it
+     * was pinned on, its id and its name. A pin on the list is the switch, nothing is kept while
+     * HushGram is paused, and a backup leaves it out like the pinned chats.
+     */
+    public static final StringSetting SHARE_SHEET_PINS =
+            new StringSetting("hushgram_share_sheet_pins", "", false, false);
+
+    /**
      * As many people as fit in the popup's box in the row a long press on Share opens, where
      * Instagram shows four (discussion #811, {@link app.hushgram.extension.instagram.share.QuickSend}).
      * Off to start.
