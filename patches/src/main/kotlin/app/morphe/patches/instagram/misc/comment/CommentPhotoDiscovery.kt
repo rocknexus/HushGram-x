@@ -49,6 +49,8 @@ internal data class CommentPhotoPlan(
     val videoDuration: MethodReference, val photo: Int, val icon: Int, val label: Int, val images: () -> Unit,
     val author: CommentAuthor? = null, val gifModel: CommentGifPlan? = null, val gifReply: GifReplyPlan? = null,
     val gifName: MethodReference? = null, val gifPick: GifPickPlan? = null,
+    /** HushGram-X's Find in GIF search, which reads the GIF's name and needs the GIF reply's selection. */
+    val gifSearch: GifSearchPlan? = null,
 )
 
 /**
@@ -159,8 +161,10 @@ internal fun BytecodePatchContext.findCommentPhoto(): CommentPhotoPlan = discove
     val author = commentAuthor(raw, pando, classes)
     val gifModel = commentGifOrNull(classes)
     val gifReply = gifReplyOrNull(surface, classes)
+    val gifName = commentGifNameOrNull(classes)
     CommentPhotoPlan(surface, gif, info, media, kind, mediaGif, videoVersions, videoDuration, photo, icon, label, images,
-        author, gifModel, gifReply, commentGifNameOrNull(classes), gifReply?.let { gifPickOrNull(it, classes) })
+        author, gifModel, gifReply, gifName, gifReply?.let { gifPickOrNull(it, classes) },
+        gifReply?.takeIf { gifName != null }?.let { gifSearchOrNull(it, classes) })
 }
 
 /**
@@ -252,6 +256,7 @@ internal fun BytecodePatchContext.applyCommentPhoto(plan: CommentPhotoPlan) = di
     applyActionRow(surface, PHOTO_ROW, PHOTO_NATIVE, plan.icon, plan.label)
     plan.gifReply?.let { applyGifReply(surface, it) }
     plan.gifPick?.let { applyGifPick(it) }
+    plan.gifSearch?.let { applyGifSearch(it) }
     plan.images()
 }
 

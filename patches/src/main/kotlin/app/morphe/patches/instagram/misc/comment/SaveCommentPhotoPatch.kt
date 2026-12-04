@@ -50,7 +50,9 @@ val saveCommentPhotoPatch = bytecodePatch(
         "reply to a comment with a GIF, sending that same GIF back as your reply, or show a comment GIF's or " +
         "sticker's name in that menu. A GIF it saved, picked again from your gallery in a comment, goes up " +
         "animated instead of as a still. Favorite comment GIFs keeps GIFs you like in a list on your phone, " +
-        "to send again as a reply from any comment's menu. Starts off. Turn it on in HushGram settings > Comments.",
+        "to send again as a reply from any comment's menu. Find in GIF search (HushGram-X) opens Instagram's GIF " +
+        "search on a comment GIF's name, to find it and GIFs like it, with its switch under HushGram-X features. " +
+        "Starts off. Turn it on in HushGram settings > Comments.",
     default = true,
 ) {
     category("Downloads")
@@ -61,11 +63,13 @@ val saveCommentPhotoPatch = bytecodePatch(
         requireStatusMethod(GIF_REPLY_STATUS)
         requireStatusMethod(GIF_NAME_STATUS)
         requireStatusMethod(GIF_PICK_STATUS)
+        requireStatusMethod(GIF_SEARCH_STATUS)
         val photo = findCommentPhoto()
         applyCommentPhoto(photo)
         enableStatus("commentPhoto")
         if (photo.gifReply != null) enableStatus(GIF_REPLY_STATUS)
         if (photo.gifName != null) enableStatus(GIF_NAME_STATUS)
         if (photo.gifPick != null) enableStatus(GIF_PICK_STATUS)
+        if (photo.gifSearch != null) enableStatus(GIF_SEARCH_STATUS)
     }
 }

@@ -7,6 +7,7 @@ lists what HushGram-X adds; everything HushGram itself does is in [README.md](RE
 | --- | --- | --- |
 | [Pin people on the share sheet](#pin-people-on-the-share-sheet) | 1.0.0 | Long press someone to keep them at the top, marked with a small pin |
 | [HushGram-X features in settings](#hushgram-x-features-in-settings) | 1.1.0 | One settings section for everything on this list |
+| [Find in GIF search](#find-in-gif-search) | 1.1.0 | Open Instagram's GIF search on a comment GIF's name |
 
 **Install:** in Morphe Manager, go to **Sources > + > Remote** and add `github.com/rocknexus/HushGram-x`,
 or get `hushgram-x-<version>.mpp` from [Releases](https://github.com/rocknexus/HushGram-x/releases)
@@ -40,6 +41,25 @@ top, in the order you pinned them, with a small pin in the corner of their pictu
   results aren't reordered.
 - **Code:** `extensions/instagram/.../share/SharePins.java`, `PinBadge.java` and
   `patches/.../share/SharePinsTargets.kt`.
+
+</details>
+
+## Find in GIF search
+
+Press and hold a comment with a GIF and pick **Find in GIF search**. Instagram's own GIF search opens,
+already searched for that GIF's name, so you can send it or one like it.
+
+<details>
+<summary>Details</summary>
+
+- **Search term:** the GIF's name as Instagram keeps it, without Giphy's "GIF by …" ending, or the
+  creator's name when the GIF has no other name. A GIF with no name gets no row.
+- **Sending:** a GIF you pick is sent the stock way, as a new comment (or as a reply if you'd already
+  tapped Reply). Only Instagram's own GIF search is used, so nothing goes anywhere new.
+- **Needs:** the **Save comment photo** and **Copy comment** patches, which this feature is part of.
+  On by default; the switch is in HushGram settings > HushGram-X features.
+- **Code:** `extensions/instagram/.../comment/CommentGifSearch.java` and
+  `patches/.../misc/comment/CommentGifSearchDiscovery.kt`.
 
 </details>
 

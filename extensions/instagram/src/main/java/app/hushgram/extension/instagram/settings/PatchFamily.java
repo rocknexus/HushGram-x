@@ -571,6 +571,23 @@ public enum PatchFamily {
         return COMMENT_PHOTO.inBuild() && SettingsStatus.commentGifName() && commentAuthorInBuild();
     }
 
+    /** Whether a test says this build has HushGram-X's Find in GIF search, instead of asking {@link SettingsStatus}. */
+    @Nullable
+    static volatile Boolean commentGifSearchForTests;
+
+    /**
+     * Whether this build has HushGram-X's Find in GIF search. It reads the GIF's name from Save comment
+     * photo, the comment from the GIF reply's selection and its row and label from Copy username.
+     */
+    public static boolean commentGifSearchInBuild() {
+        Boolean forced = commentGifSearchForTests;
+        if (forced != null) return forced;
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(COMMENT_PHOTO) && families.contains(COMMENT_COPY);
+        return COMMENT_PHOTO.inBuild() && SettingsStatus.commentGifSearch() && SettingsStatus.commentGifReply()
+                && commentAuthorInBuild();
+    }
+
     /** Whether a test says this build keeps favorite comment GIFs, instead of asking {@link SettingsStatus}. */
     @Nullable
     static volatile Boolean commentGifFavoritesForTests;

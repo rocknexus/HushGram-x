@@ -95,6 +95,14 @@ public final class CommentAuthor {
                 HookStatus.threw(FamilyNames.COMMENT_PHOTO, "favorite GIF label", failure);
             }
         }
+        if (row instanceof AuthorRow) {
+            try {
+                String search = CommentGifSearch.labelOf(CommentAuthorNative.callback(row), context);
+                if (search != null) return search;
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.COMMENT_PHOTO, "gif search label", failure);
+            }
+        }
         Object callback = row instanceof AuthorRow ? CommentAuthorNative.callback(row) : null;
         if (row instanceof AuthorRow && SelectText.isSelect(callback)) {
             try {

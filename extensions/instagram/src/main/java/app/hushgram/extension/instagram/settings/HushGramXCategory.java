@@ -1,6 +1,7 @@
 package app.hushgram.extension.instagram.settings;
 
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.category;
+import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.toggle;
 
 import android.content.Context;
 import android.preference.PreferenceCategory;
@@ -18,10 +19,17 @@ final class HushGramXCategory {
     private HushGramXCategory() { }
 
     static void add(HushgramPreferenceFragment page, PreferenceScreen screen, Context context, Set<PatchFamily> build) {
-        // Pinned people on the share sheet ride on the share sheet patch.
-        if (!build.contains(PatchFamily.SHARE_SHEET)) return;
+        // Each feature rides on the HushGram patch it's part of.
+        boolean pins = build.contains(PatchFamily.SHARE_SHEET);
+        boolean gifSearch = build.contains(PatchFamily.COMMENT_PHOTO) && PatchFamily.commentGifSearchInBuild();
+        if (!pins && !gifSearch) return;
         PreferenceCategory features = category(screen, L10n.t("HushGram-X features"), SettingsIcons.TOOLS,
                 L10n.t("What HushGram-X adds on top of HushGram."));
-        features.addPreference(page.sharePinsRow(context));
+        if (pins) features.addPreference(page.sharePinsRow(context));
+        if (gifSearch) {
+            features.addPreference(toggle(context, Settings.FIND_COMMENT_GIFS, L10n.t("Find in GIF search"),
+                    L10n.t("Press and hold a comment with a GIF and pick Find in GIF search to open Instagram's GIF "
+                            + "search on that GIF's name, so you can send it or one like it.")));
+        }
     }
 }

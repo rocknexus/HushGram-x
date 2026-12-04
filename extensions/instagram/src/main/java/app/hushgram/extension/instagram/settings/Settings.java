@@ -4126,6 +4126,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SHOW_COMMENT_GIF_NAMES =
             new BooleanSetting("hushgram_show_comment_gif_names", FALSE);
 
+    /** HushGram-X: a comment GIF's menu opens Instagram's GIF search on its name. On until turned off. */
+    public static final BooleanSetting FIND_COMMENT_GIFS =
+            new BooleanSetting("hushgram_find_comment_gifs", TRUE);
+
     /**
      * A comment's GIF that Save comment photo put in the gallery, picked there in the comment box,
      * goes up as that GIF, animated, and not as a still of it (#402). Off until enabled.

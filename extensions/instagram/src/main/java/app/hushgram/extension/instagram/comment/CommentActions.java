@@ -18,8 +18,9 @@ public final class CommentActions {
     public static List<?> rows(List<?> rows, Object comment, Context context) {
         return dispatch(rows, SettingsStatus.commentCopy(), SettingsStatus.commentPhoto(),
                 list -> CommentAuthor.rows(CommentCopy.rows(list, comment, context), comment, context),
-                list -> CommentGifFavorites.rows(CommentGifName.rows(CommentGifReply.rows(CommentPhoto.rows(list, comment, context),
-                        comment, context), comment, context), comment, context));
+                list -> CommentGifSearch.rows(CommentGifFavorites.rows(CommentGifName.rows(CommentGifReply.rows(
+                        CommentPhoto.rows(list, comment, context), comment, context), comment, context), comment, context),
+                        comment, context));
     }
 
     interface Action {
