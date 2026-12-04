@@ -27,7 +27,9 @@ final class CategoryGroups {
     static final int MEDIA = 2;
     static final int LOOK = 3;
     static final int HUSHGRAM = 4;
-    static final int COUNT = 5;
+    /** HushGram-X's own features. Last by number, so HushGram's groups keep theirs, and listed first. */
+    static final int HUSHGRAM_X = 5;
+    static final int COUNT = 6;
     /** Each group's orders: its name's, then its categories', clear of the next group's. */
     private static final int SPAN = 1000;
     private static final String LABEL_KEY = "hushgram_category_group_";
@@ -40,6 +42,7 @@ final class CategoryGroups {
             case CONTENT: return L10n.t("Content");
             case MEDIA: return L10n.t("Media and storage");
             case LOOK: return L10n.t("Look");
+            case HUSHGRAM_X: return "HushGram-X";
             // Not HushGram, which the page's header already says.
             default: return L10n.t("App");
         }
@@ -67,13 +70,18 @@ final class CategoryGroups {
         }
         for (Preference heading : headings) screen.removePreference(heading);
         // A stable sort, so each group's categories stay in the order they were built.
-        headings.sort(Comparator.comparingInt(heading -> of(heading)));
+        headings.sort(Comparator.comparingInt(heading -> rank(of(heading))));
         int[] placed = new int[COUNT];
         for (HushgramPreferenceFragment.Heading heading : headings) {
             int group = of(heading);
-            heading.setOrder(group * SPAN + 1 + placed[group]++);
+            heading.setOrder(rank(group) * SPAN + 1 + placed[group]++);
             screen.addPreference(heading);
         }
+    }
+
+    /** Where [group] sits on the page: HushGram-X's first, then HushGram's in their own order. */
+    static int rank(int group) {
+        return group == HUSHGRAM_X ? 0 : group + 1;
     }
 
     /** [heading]'s group, HushGram's for one that never got one. */
@@ -87,7 +95,7 @@ final class CategoryGroups {
         Label label = new Label(context, group);
         label.setKey(LABEL_KEY + group);
         label.setTitle(title(group));
-        label.setOrder(group * SPAN);
+        label.setOrder(rank(group) * SPAN);
         return label;
     }
 

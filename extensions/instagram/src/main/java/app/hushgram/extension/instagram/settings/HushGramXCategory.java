@@ -1,0 +1,27 @@
+package app.hushgram.extension.instagram.settings;
+
+import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.category;
+
+import android.content.Context;
+import android.preference.PreferenceCategory;
+import android.preference.PreferenceScreen;
+
+import java.util.Set;
+
+import app.hushgram.extension.shared.L10n;
+
+/**
+ * Builds the HushGram-X features category: the settings for what HushGram-X adds on top of
+ * HushGram, as FEATURES.md lists them. Each feature's rows show only when its patch is in this build.
+ */
+final class HushGramXCategory {
+    private HushGramXCategory() { }
+
+    static void add(HushgramPreferenceFragment page, PreferenceScreen screen, Context context, Set<PatchFamily> build) {
+        // Pinned people on the share sheet ride on the share sheet patch.
+        if (!build.contains(PatchFamily.SHARE_SHEET)) return;
+        PreferenceCategory features = category(screen, L10n.t("HushGram-X features"), SettingsIcons.TOOLS,
+                L10n.t("What HushGram-X adds on top of HushGram."));
+        features.addPreference(page.sharePinsRow(context));
+    }
+}

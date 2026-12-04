@@ -824,6 +824,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         Set<PatchFamily> build = PatchFamily.inThisBuild();
         // Everyday controls first; settings access and upkeep follow them. Built in this order, since
         // some read rows an earlier one made, and each claimed for its group as it's built (#642).
+        HushGramXCategory.add(this, screen, context, build);
+        CategoryGroups.claim(screen, CategoryGroups.HUSHGRAM_X);
         PrivacyCategory.add(this, screen, context, build);
         CategoryGroups.claim(screen, CategoryGroups.PRIVACY);
         FeedCategory.add(this, screen, context, build);
