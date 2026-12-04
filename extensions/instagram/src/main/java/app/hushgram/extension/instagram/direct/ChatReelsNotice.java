@@ -183,8 +183,12 @@ public final class ChatReelsNotice {
         try {
             if (message == null || chat == null || !noting()) return;
             Object reel = wrapper == null ? null : ChatReels.reel(wrapper);
+            String media = reel == null ? null : ChatReels.mediaId(reel);
+            // HushGram-X: on 457 the wrapper answers no reel item for any message, so the media the
+            // message shares (its original_media_igid) tells which reel it holds, as ChatReels does (#738).
+            if (media == null) media = sharedIn(message);
             remember(chat, ChatReels.itemId(message), ChatHistory.millis(timeOf(message)), ChatReels.isViewers(message, wrapper),
-                    reel != null, reel == null ? null : ChatReels.mediaId(reel), saidOn() ? textIn(message) : null);
+                    media != null, media, saidOn() ? textIn(message) : null);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
         }
@@ -205,6 +209,22 @@ public final class ChatReelsNotice {
         }
     }
 
+    /** The id of the media [message] shares, or null for none or when it can't be read. */
+    @Nullable
+    private static String sharedIn(Object message) {
+        try {
+            String media = ChatReels.sharedMediaId(message);
+            return media == null || media.trim().isEmpty() ? null : media.trim();
+        } catch (Throwable failure) {
+            return null;
+        }
+    }
+
+    /** Whether [a] and [b] are the same media, by the pk before any "_" and the author's id. */
+    static boolean sameMedia(@Nullable String a, @Nullable String b) {
+        return a != null && b != null && ChatReels.pkOf(a).equals(ChatReels.pkOf(b));
+    }
+
     /** [message]'s text, trimmed, or null for none or when it can't be read. */
     @Nullable
     private static String textIn(Object message) {
@@ -220,6 +240,8 @@ public final class ChatReelsNotice {
 
     /** How long after a reel its sender's message still counts as sent with it, in ms. */
     static final long WITH_REEL_MS = 60_000;
+    /** How long before a reel its sender's message counts as sent with it, in ms, for one stored first. */
+    static final long BEFORE_REEL_MS = 10_000;
 
     /**
      * HushGram-X: the message sent with the reel [media], or null. Sharing a reel with a message puts
@@ -235,16 +257,23 @@ public final class ChatReelsNotice {
         Note said = null;
         for (int i = 0; i < notes.size(); i++) {
             Note note = notes.get(i);
-            if (!note.reel || !media.equals(note.media)) continue;
+            if (!note.reel || !sameMedia(media, note.media)) continue;
             if (note.text != null) {
                 said = note;
                 continue;
             }
             Note next = i + 1 < notes.size() ? notes.get(i + 1) : null;
-            said = next != null && !next.reel && next.viewer == note.viewer && next.text != null
-                    && next.millis - note.millis <= WITH_REEL_MS ? next : null;
+            Note before = i > 0 ? notes.get(i - 1) : null;
+            if (sentWith(note, next) && next.millis - note.millis <= WITH_REEL_MS) said = next;
+            else if (sentWith(note, before) && note.millis - before.millis <= BEFORE_REEL_MS) said = before;
+            else said = null;
         }
         return said;
+    }
+
+    /** Whether [other] could be the message sent with [reel]: a message with text, not a reel, from the reel's sender. */
+    private static boolean sentWith(Note reel, @Nullable Note other) {
+        return other != null && !other.reel && other.viewer == reel.viewer && other.text != null;
     }
 
     /** The viewer's chat's notes oldest first, or null when it has none. */
@@ -319,7 +348,7 @@ public final class ChatReelsNotice {
         boolean past = false;
         for (Note note : notes) {
             if (note.reel) {
-                if (media.equals(note.media)) past = true;
+                if (sameMedia(media, note.media)) past = true;
                 else if (!note.viewer || !onlyReceived) past = false;
             } else if (past && !note.viewer && (shown == null || !shown.id.equals(note.id))) {
                 return note;
