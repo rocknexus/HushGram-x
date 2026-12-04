@@ -166,15 +166,21 @@ public final class SharePins {
 
     /**
      * Asked each time the share sheet draws an avatar, with the avatar and the target it stands for,
-     * right after Instagram set its own long press. Gives the avatar a long press that offers to pin or
-     * unpin it. Leaves Instagram's as it is for a target with no id, before the settings are ready,
+     * right after Instagram set its own long press. Puts a small pin on the avatar of someone pinned,
+     * and gives the avatar a long press that offers to pin or unpin it. Leaves Instagram's as it is for a target with no id, before the settings are ready,
      * while paused, or when anything goes wrong. Never throws.
      */
     public static void row(View avatar, Object target) {
         try {
             HookStatus.invoked(FamilyNames.SHARE_SHEET);
-            if (avatar == null || !Utils.settingsReady() || HushgramPause.isPaused()) return;
+            if (avatar == null) return;
+            if (!Utils.settingsReady() || HushgramPause.isPaused()) {
+                PinBadge.show(avatar, false);
+                return;
+            }
             String id = idOf(target);
+            // Instagram reuses avatars for other people, so each bind puts the pin on or takes it off.
+            PinBadge.show(avatar, id != null && pinned(id));
             if (id == null) return;
             avatar.setOnLongClickListener(view -> {
                 try {
@@ -203,11 +209,13 @@ public final class SharePins {
                     if (!remove(id)) {
                         Utils.showToastShort(L10n.t("Couldn't save the change"));
                     } else {
+                        PinBadge.show(avatar, false);
                         Utils.showToastShort(L10n.f("%1$s is unpinned", L10n.isolate(shown)));
                     }
                 } else if (!add(id, name)) {
                     Utils.showToastShort(L10n.t("Couldn't save the change"));
                 } else {
+                    PinBadge.show(avatar, true);
                     Utils.showToastShort(L10n.f("%1$s is pinned. It moves to the top the next time the share sheet opens.",
                             L10n.isolate(shown)));
                 }
