@@ -14,7 +14,11 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
+import android.util.TypedValue;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -59,6 +63,10 @@ public final class ChatReelsNotice {
     static final int TOP_DP = 64;
 
     static final String SHOWN = "message after a chat reel pointed out";
+    /** HushGram-X: a message sent with a reel shown over it. */
+    static final String SAID = "message sent with a chat reel shown";
+    /** How many lines of the message sent with a reel show before a tap shows the rest. */
+    static final int MESSAGE_LINES = 3;
     static final String TAPPED = "tapped a message after a chat reel";
     static final String WENT = "went back to a message after a chat reel";
     static final String NOT_ON_ROWS = "message after a chat reel not on the chat's rows";
@@ -74,13 +82,20 @@ public final class ChatReelsNotice {
         /** Whether it holds a reel, and the reel's media id when that could be read. */
         final boolean reel;
         @Nullable final String media;
+        /** HushGram-X: its text, or null for none. */
+        @Nullable final String text;
 
         Note(String id, long millis, boolean viewer, boolean reel, @Nullable String media) {
+            this(id, millis, viewer, reel, media, null);
+        }
+
+        Note(String id, long millis, boolean viewer, boolean reel, @Nullable String media, @Nullable String text) {
             this.id = id;
             this.millis = millis;
             this.viewer = viewer;
             this.reel = reel;
             this.media = media;
+            this.text = text;
         }
     }
 
@@ -149,6 +164,16 @@ public final class ChatReelsNotice {
                 && Settings.MESSAGES_AFTER_CHAT_REELS.get();
     }
 
+    /** HushGram-X: whether the message sent with a reel shows over it. */
+    static boolean saidOn() {
+        return Utils.settingsReady() && !HushgramPause.isPaused() && Settings.SHOW_CHAT_REEL_MESSAGES.get();
+    }
+
+    /** Whether the chat's messages are noted at all: for the banner, the message sent with a reel or both. */
+    static boolean noting() {
+        return on() || saidOn();
+    }
+
     /**
      * Notes [message], one of the chat's messages its collector [chat] goes through, with its wrapper
      * [wrapper]: its id, time, whether the viewer sent it and the reel it holds. Nothing while the
@@ -156,10 +181,10 @@ public final class ChatReelsNotice {
      */
     static void note(@Nullable Object message, @Nullable Object wrapper, @Nullable Object chat) {
         try {
-            if (message == null || chat == null || !on()) return;
+            if (message == null || chat == null || !noting()) return;
             Object reel = wrapper == null ? null : ChatReels.reel(wrapper);
             remember(chat, ChatReels.itemId(message), ChatHistory.millis(timeOf(message)), ChatReels.isViewers(message, wrapper),
-                    reel != null, reel == null ? null : ChatReels.mediaId(reel));
+                    reel != null, reel == null ? null : ChatReels.mediaId(reel), saidOn() ? textIn(message) : null);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
         }
@@ -167,12 +192,73 @@ public final class ChatReelsNotice {
 
     /** Keeps a message of [chat], a chat's collector. One with no id or time is left out. */
     static void remember(Object chat, @Nullable String id, long millis, boolean viewer, boolean reel, @Nullable String media) {
+        remember(chat, id, millis, viewer, reel, media, null);
+    }
+
+    static void remember(Object chat, @Nullable String id, long millis, boolean viewer, boolean reel, @Nullable String media,
+                         @Nullable String text) {
         if (id == null || id.isEmpty() || millis <= 0) return;
         synchronized (CHATS) {
             Map<String, Note> notes = notesOf(chat).notes;
             notes.remove(id);
-            notes.put(id, new Note(id, millis, viewer, reel, media));
+            notes.put(id, new Note(id, millis, viewer, reel, media, text));
         }
+    }
+
+    /** [message]'s text, trimmed, or null for none or when it can't be read. */
+    @Nullable
+    private static String textIn(Object message) {
+        try {
+            String text = textOf(message);
+            if (text == null) return null;
+            text = text.trim();
+            return text.isEmpty() ? null : text;
+        } catch (Throwable failure) {
+            return null;
+        }
+    }
+
+    /** How long after a reel its sender's message still counts as sent with it, in ms. */
+    static final long WITH_REEL_MS = 60_000;
+
+    /**
+     * HushGram-X: the message sent with the reel [media], or null. Sharing a reel with a message puts
+     * the message in the chat right after the reel, from the same person, so it's the next message
+     * when that's from the reel's sender, has text and came within {@link #WITH_REEL_MS}. A reel's own
+     * message with text of its own counts first. For a reel shared more than once, the last share's.
+     */
+    @Nullable
+    static Note withReel(@Nullable String media) {
+        if (media == null) return null;
+        List<Note> notes = viewersNotesSorted();
+        if (notes == null) return null;
+        Note said = null;
+        for (int i = 0; i < notes.size(); i++) {
+            Note note = notes.get(i);
+            if (!note.reel || !media.equals(note.media)) continue;
+            if (note.text != null) {
+                said = note;
+                continue;
+            }
+            Note next = i + 1 < notes.size() ? notes.get(i + 1) : null;
+            said = next != null && !next.reel && next.viewer == note.viewer && next.text != null
+                    && next.millis - note.millis <= WITH_REEL_MS ? next : null;
+        }
+        return said;
+    }
+
+    /** The viewer's chat's notes oldest first, or null when it has none. */
+    @Nullable
+    private static List<Note> viewersNotesSorted() {
+        Object viewers = ChatReels.viewersChat();
+        List<Note> notes;
+        synchronized (CHATS) {
+            ChatNotes chat = viewersNotes(viewers);
+            if (chat == null || chat.notes.isEmpty()) return null;
+            notes = new ArrayList<>(chat.notes.values());
+        }
+        Collections.sort(notes, (a, b) -> Long.compare(a.millis, b.millis));
+        return notes;
     }
 
     /**
@@ -214,6 +300,12 @@ public final class ChatReelsNotice {
      */
     @Nullable
     static Note after(@Nullable String media) {
+        return after(media, null);
+    }
+
+    /** As {@link #after(String)}, passing over [shown], the message already shown with the reel. */
+    @Nullable
+    static Note after(@Nullable String media, @Nullable Note shown) {
         if (media == null) return null;
         Object viewers = ChatReels.viewersChat();
         List<Note> notes;
@@ -229,7 +321,7 @@ public final class ChatReelsNotice {
             if (note.reel) {
                 if (media.equals(note.media)) past = true;
                 else if (!note.viewer || !onlyReceived) past = false;
-            } else if (past && !note.viewer) {
+            } else if (past && !note.viewer && (shown == null || !shown.id.equals(note.id))) {
                 return note;
             }
         }
@@ -257,7 +349,9 @@ public final class ChatReelsNotice {
     public static void page(@Nullable Object controller, int position) {
         try {
             HookStatus.invoked(FamilyNames.CHAT_REELS);
-            point(controller == null || position < 0 || !on() ? null : target(controller, position));
+            String media = controller == null || position < 0 ? null : mediaAt(controller, position);
+            Note said = media != null && saidOn() ? withReel(media) : null;
+            point(media != null && on() ? after(media, said) : null, said);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
         }
@@ -265,19 +359,24 @@ public final class ChatReelsNotice {
 
     /** Puts the banner up for [target] once the chat's viewer shows, or takes it down for null, unless a later page comes first. */
     static void point(@Nullable Note target) {
-        int token = ++pages;
-        if (target == null && banner == null) return;
-        handler().post(() -> show(target, token, SHOW_TRIES));
+        point(target, null);
     }
 
-    /** The message after the reel at [position] of [controller]'s viewer, when that viewer is a chat's. */
+    /** As {@link #point(Note)}, with [said], the message sent with the reel, shown over it too. */
+    static void point(@Nullable Note target, @Nullable Note said) {
+        int token = ++pages;
+        if (target == null && said == null && banner == null) return;
+        handler().post(() -> show(target, said, token, SHOW_TRIES));
+    }
+
+    /** The media id of the reel at [position] of [controller]'s viewer, when that viewer is a chat's. */
     @Nullable
-    private static Note target(Object controller, int position) {
+    private static String mediaAt(Object controller, int position) {
         if (!ChatReels.viewsChat(configOf(controller))) return null;
         Object adapter = adapterOf(controller);
         if (adapter == null || position >= ChatReels.count(adapter)) return null;
         Object item = ChatReels.item(adapter, position);
-        return item == null ? null : after(ChatReels.mediaId(item));
+        return item == null ? null : ChatReels.mediaId(item);
     }
 
     /**
@@ -285,9 +384,13 @@ public final class ChatReelsNotice {
      * again a few times while no chat viewer shows yet. Nothing once a later page or a tap came.
      */
     static void show(@Nullable Note target, int token, int tries) {
+        show(target, null, token, tries);
+    }
+
+    static void show(@Nullable Note target, @Nullable Note said, int token, int tries) {
         try {
             if (token != pages) return;
-            if (target == null) {
+            if (target == null && said == null) {
                 hide();
                 return;
             }
@@ -295,7 +398,7 @@ public final class ChatReelsNotice {
             Activity owner = pager == null ? null : ChatReelsExit.ownerOf(pager);
             View content = owner == null ? null : owner.findViewById(android.R.id.content);
             if (!(content instanceof FrameLayout)) {
-                if (tries > 1) handler().postDelayed(() -> show(target, token, tries - 1), TRY_MS);
+                if (tries > 1) handler().postDelayed(() -> show(target, said, token, tries - 1), TRY_MS);
                 return;
             }
             Banner up = banner;
@@ -307,8 +410,10 @@ public final class ChatReelsNotice {
                 up = new Banner(pager, (FrameLayout) content);
                 banner = up;
             }
-            boolean fresh = up.target == null || !up.target.id.equals(target.id);
+            boolean fresh = target != null && (up.target == null || !up.target.id.equals(target.id));
             up.target = target;
+            up.view.setVisibility(target == null ? View.GONE : View.VISIBLE);
+            up.say(said);
             up.place();
             if (fresh) HookStatus.counted(FamilyNames.CHAT_REELS, SHOWN);
         } catch (Throwable failure) {
@@ -327,7 +432,14 @@ public final class ChatReelsNotice {
     @Nullable
     static TextView shownBanner() {
         Banner up = banner;
-        return up == null ? null : up.view;
+        return up == null || up.view.getVisibility() != View.VISIBLE ? null : up.view;
+    }
+
+    /** HushGram-X: the message shown with the reel while one is up, for tests. */
+    @Nullable
+    static TextView shownMessage() {
+        Banner up = banner;
+        return up == null || up.caption.getVisibility() != View.VISIBLE ? null : up.caption;
     }
 
     /** A tap on the banner: Back to the chat, then to the message once the chat's list shows. */
@@ -443,6 +555,12 @@ public final class ChatReelsNotice {
         return null;
     }
 
+    /** Stub: the patch writes this, answering [message]'s text, or null for none. HushGram-X. */
+    @Nullable
+    public static String textOf(Object message) {
+        return null;
+    }
+
     /** Stub: the patch writes this, answering whether [candidate] is a direct message. */
     public static boolean isMessage(Object candidate) {
         return false;
@@ -467,14 +585,26 @@ public final class ChatReelsNotice {
     private static final class Banner implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
         final WeakReference<View> pager;
         final FrameLayout content;
+        /** Holds the message sent with the reel and, under it, the button. */
+        final LinearLayout box;
+        /** HushGram-X: the message sent with the reel on screen. */
+        final TextView caption;
         final TextView view;
         @Nullable Note target;
+        @Nullable Note said;
+        boolean expanded;
 
         Banner(View pager, FrameLayout content) {
             this.pager = new WeakReference<>(pager);
             this.content = content;
             Context context = content.getContext();
             float density = context.getResources().getDisplayMetrics().density;
+            box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER_HORIZONTAL);
+            caption = message(context, density);
+            box.addView(caption, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
             view = new Button(context);
             view.setText(L10n.t(context, "New message after this reel"));
             ScreenColors.styleAction(view, true);
@@ -482,8 +612,15 @@ public final class ChatReelsNotice {
             view.setFocusable(true);
             view.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             view.setOnClickListener(tap -> tapped(this));
-            content.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            under.topMargin = Math.round(8 * density);
+            box.addView(view, under);
+            FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            place.leftMargin = Math.round(16 * density);
+            place.rightMargin = Math.round(16 * density);
+            content.addView(box, place);
             pager.addOnAttachStateChangeListener(this);
             content.getViewTreeObserver().addOnPreDrawListener(this);
         }
@@ -494,11 +631,61 @@ public final class ChatReelsNotice {
             WindowInsets insets = content.getRootWindowInsets();
             int bar = insets == null ? 0 : insets.getSystemWindowInsetTop();
             int margin = Math.round(TOP_DP * content.getResources().getDisplayMetrics().density) + bar;
-            ViewGroup.LayoutParams place = view.getLayoutParams();
+            ViewGroup.LayoutParams place = box.getLayoutParams();
             if (place instanceof ViewGroup.MarginLayoutParams && ((ViewGroup.MarginLayoutParams) place).topMargin != margin) {
                 ((ViewGroup.MarginLayoutParams) place).topMargin = margin;
-                view.setLayoutParams(place);
+                box.setLayoutParams(place);
             }
+        }
+
+        /** Shows [note]'s text as the message sent with the reel, or hides it for null. */
+        void say(@Nullable Note note) {
+            boolean same = note != null && said != null && said.id.equals(note.id);
+            said = note;
+            if (note == null || note.text == null) {
+                caption.setVisibility(View.GONE);
+                return;
+            }
+            if (!same) {
+                expanded = false;
+                caption.setMaxLines(MESSAGE_LINES);
+                caption.setText(note.text);
+                caption.setContentDescription(L10n.t(caption.getContext(), "Message sent with this reel") + ": " + note.text);
+                HookStatus.counted(FamilyNames.CHAT_REELS, SAID);
+            }
+            caption.setVisibility(View.VISIBLE);
+        }
+
+        /** The card the message sent with a reel shows in: white text on a dark, rounded card. */
+        private TextView message(Context context, float density) {
+            TextView text = new TextView(context);
+            text.setTextColor(0xFFFFFFFF);
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            text.setMaxLines(MESSAGE_LINES);
+            text.setEllipsize(TextUtils.TruncateAt.END);
+            int across = Math.round(14 * density);
+            int down = Math.round(10 * density);
+            text.setPadding(across, down, across, down);
+            GradientDrawable card = new GradientDrawable();
+            card.setColor(0xCC1C1C1E);
+            card.setCornerRadius(14 * density);
+            text.setBackground(card);
+            text.setElevation(6 * density);
+            text.setVisibility(View.GONE);
+            text.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            // A tap shows all of a long message, and another folds it again; a long press copies it.
+            text.setOnClickListener(tap -> {
+                expanded = !expanded;
+                text.setMaxLines(expanded ? Integer.MAX_VALUE : MESSAGE_LINES);
+            });
+            text.setOnLongClickListener(press -> {
+                Note shown = said;
+                if (shown == null || shown.text == null) return false;
+                Utils.setClipboard(context, L10n.t(context, "Message"), shown.text);
+                Utils.showToastShort(L10n.t(context, "Message copied"));
+                return true;
+            });
+            return text;
         }
 
         @Override public boolean onPreDraw() {
@@ -525,7 +712,7 @@ public final class ChatReelsNotice {
                 if (at != null) at.removeOnAttachStateChangeListener(this);
                 ViewTreeObserver observer = content.getViewTreeObserver();
                 if (observer.isAlive()) observer.removeOnPreDrawListener(this);
-                if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+                if (box.getParent() instanceof ViewGroup) ((ViewGroup) box.getParent()).removeView(box);
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.CHAT_REELS, FAILED, failure);
             }

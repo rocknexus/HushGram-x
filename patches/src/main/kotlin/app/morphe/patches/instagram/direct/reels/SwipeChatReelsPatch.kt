@@ -2358,6 +2358,15 @@ internal fun BytecodePatchContext.pointOutMessagesAfterReels(collector: ReelColl
             return p0
         """,
     )
+    // HushGram-X: a message's text, for the message sent with a reel shown over it.
+    bridge("textOf", "Ljava/lang/String;").addInstructions(
+        0,
+        """
+            check-cast p0, ${fields.owner}
+            iget-object p0, p0, ${fields.text.definingClass}->${fields.text.name}:${fields.text.type}
+            return-object p0
+        """,
+    )
     bridge("configOf", "Ljava/lang/Object;").addInstructions(
         0,
         """

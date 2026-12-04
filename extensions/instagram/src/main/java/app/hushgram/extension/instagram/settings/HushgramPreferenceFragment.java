@@ -1089,6 +1089,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     belongs |= family == PatchFamily.SHARE_SHEET && (Settings.HIDDEN_SHARE_SHEET_BUTTONS.key.equals(key)
                             || SHARE_PINS_ROW.equals(key));
                     belongs |= family == PatchFamily.COMMENT_PHOTO && Settings.FIND_COMMENT_GIFS.key.equals(key);
+                    belongs |= family == PatchFamily.CHAT_REELS && Settings.SHOW_CHAT_REEL_MESSAGES.key.equals(key);
                     belongs |= family == PatchFamily.PROFILE_TABS && (Settings.HIDDEN_PROFILE_TABS.key.equals(key)
                             || Settings.HIDDEN_OWN_PROFILE_TABS.key.equals(key));
                     belongs |= family == PatchFamily.MESSAGE_BOX && Settings.HIDDEN_MESSAGE_BOX_BUTTONS.key.equals(key);

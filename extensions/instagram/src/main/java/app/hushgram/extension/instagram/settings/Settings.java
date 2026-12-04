@@ -1440,6 +1440,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_messages_after_chat_reels", FALSE, parent(SWIPE_CHAT_REELS));
 
     /**
+     * HushGram-X: a reel opened from a chat shows the message its sender wrote with it
+     * ({@link app.hushgram.extension.instagram.direct.ChatReelsNotice}). On until turned off.
+     */
+    public static final BooleanSetting SHOW_CHAT_REEL_MESSAGES =
+            new BooleanSetting("hushgram_show_chat_reel_messages", TRUE);
+
+    /**
      * A reel shared in a chat stays closed when it's tapped, while photos, videos and shared posts still
      * open ({@link app.hushgram.extension.instagram.direct.ChatReels#mayOpen(Object)}, #810). Off to start.
      */

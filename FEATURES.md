@@ -8,6 +8,7 @@ lists what HushGram-X adds; everything HushGram itself does is in [README.md](RE
 | [Pin people on the share sheet](#pin-people-on-the-share-sheet) | 1.0.0 | Long press someone to keep them at the top, marked with a small pin |
 | [HushGram-X features in settings](#hushgram-x-features-in-settings) | 1.1.0 | One settings section for everything on this list |
 | [Find in GIF search](#find-in-gif-search) | 1.1.0 | Open Instagram's GIF search on a comment GIF's name |
+| [Messages sent with reels](#messages-sent-with-reels) | 1.1.0 | See what someone wrote with a reel while you watch it |
 
 **Install:** in Morphe Manager, go to **Sources > + > Remote** and add `github.com/rocknexus/HushGram-x`,
 or get `hushgram-x-<version>.mpp` from [Releases](https://github.com/rocknexus/HushGram-x/releases)
@@ -60,6 +61,26 @@ already searched for that GIF's name, so you can send it or one like it.
   On by default; the switch is in HushGram settings > HushGram-X features.
 - **Code:** `extensions/instagram/.../comment/CommentGifSearch.java` and
   `patches/.../misc/comment/CommentGifSearchDiscovery.kt`.
+
+</details>
+
+## Messages sent with reels
+
+When someone shares a reel in a chat with a message, that message shows in a card at the top of the
+reel while you watch it from the chat, including as you swipe through the chat's reels.
+
+<details>
+<summary>Details</summary>
+
+- **Which message:** the one the reel's sender wrote with it, sent right after the reel (within a
+  minute). A reel shared without a message shows no card.
+- **Use it:** tap the card to read a long message in full, tap again to fold it, or press and hold to
+  copy it. If "Messages after a reel" is on, its banner skips the message already in the card.
+- **Needs:** the **Swipe through a chat's reels** patch, which this feature is part of. Turn on its
+  switch under Messages to scroll through a chat's reels. This one is on by default; its switch is in
+  HushGram settings > HushGram-X features.
+- **Code:** `extensions/instagram/.../direct/ChatReelsNotice.java` (the parts marked HushGram-X) and
+  the `textOf` bridge in `patches/.../direct/reels/SwipeChatReelsPatch.kt`.
 
 </details>
 
