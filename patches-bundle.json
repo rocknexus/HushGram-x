@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-04T22:53:03",
-  "description": "## [1.1.2](https://github.com/rocknexus/HushGram-x/releases/tag/hushgram-x-1.1.2)\n\nHushGram-X 1.1.2 is [HushGram 0.0.23](https://github.com/SysAdminDoc/HushGram/releases/tag/v0.0.23) plus HushGram-X's features, for Instagram **457.0.0.55.73**. See [FEATURES.md](https://github.com/rocknexus/HushGram-x/blob/main/FEATURES.md) for details.\n\n### Fixed\n* **Messages sent with reels** now finds the message a new way: tapping a reel in a chat copies the chat's loaded messages into memory, pairs each reel with its sender's message next to it, and matches the reel playing to that copy. HushGram's hook status for Swipe through a chat's reels counts each step, to show where it stops if no card appears.\n",
-  "download_url": "https://github.com/rocknexus/HushGram-x/releases/download/hushgram-x-1.1.2/hushgram-x-1.1.2.mpp",
+  "created_at": "2026-12-12T20:01:30",
+  "description": "## [1.2.0](https://github.com/rocknexus/HushGram-x/releases/tag/hushgram-x-1.2.0)\n\nHushGram-X 1.2.0 is [HushGram 0.0.23](https://github.com/SysAdminDoc/HushGram/releases/tag/v0.0.23) plus HushGram-X's features, for Instagram **457.0.0.55.73**. See [FEATURES.md](https://github.com/rocknexus/HushGram-x/blob/main/FEATURES.md) for details.\n\n### New\n* **Video frame in a photo comment.** Tap the photo button in a comment box under a video and pick This video's frame to grab what the video shows, crop, zoom, turn or flip it in a small editor, and add it to your comment like a gallery photo. Part of **Save comment photo**, with its switch under HushGram-X features.\n",
+  "download_url": "https://github.com/rocknexus/HushGram-x/releases/download/hushgram-x-1.2.0/hushgram-x-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.2"
+  "version": "1.2.0"
 }
