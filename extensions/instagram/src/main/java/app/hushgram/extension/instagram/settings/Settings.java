@@ -4136,6 +4136,8 @@ public class Settings extends BaseSettings {
     /** HushGram-X: a comment GIF's menu opens Instagram's GIF search on its name. On until turned off. */
     public static final BooleanSetting FIND_COMMENT_GIFS =
             new BooleanSetting("hushgram_find_comment_gifs", TRUE);
+    /** HushGram-X: offer the video's frame, in a light editor, when the comment box's photo button is tapped. */
+    public static final BooleanSetting FRAME_COMMENTS = new BooleanSetting("hushgram_frame_comments", TRUE);
 
     /**
      * A comment's GIF that Save comment photo put in the gallery, picked there in the comment box,

@@ -528,6 +528,11 @@ public final class SettingsStatus {
         return false;
     }
 
+    /** HushGram-X's video frame in a photo comment, part of Save comment photo, which a build can lack. */
+    public static boolean commentFrame() {
+        return false;
+    }
+
     /** Send saved GIFs as GIFs, Save comment photo's fourth switch, which needs the GIF reply's send. */
     public static boolean commentGifPick() {
         return false;

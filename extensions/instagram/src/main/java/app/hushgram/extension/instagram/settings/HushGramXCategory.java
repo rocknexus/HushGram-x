@@ -23,7 +23,8 @@ final class HushGramXCategory {
         boolean pins = build.contains(PatchFamily.SHARE_SHEET);
         boolean gifSearch = build.contains(PatchFamily.COMMENT_PHOTO) && PatchFamily.commentGifSearchInBuild();
         boolean reelMessages = build.contains(PatchFamily.CHAT_REELS);
-        if (!pins && !gifSearch && !reelMessages) return;
+        boolean frames = build.contains(PatchFamily.COMMENT_PHOTO) && PatchFamily.commentFrameInBuild();
+        if (!pins && !gifSearch && !reelMessages && !frames) return;
         PreferenceCategory features = category(screen, L10n.t("HushGram-X features"), SettingsIcons.TOOLS,
                 L10n.t("What HushGram-X adds on top of HushGram."));
         if (pins) features.addPreference(page.sharePinsRow(context));
@@ -31,6 +32,11 @@ final class HushGramXCategory {
             features.addPreference(toggle(context, Settings.FIND_COMMENT_GIFS, L10n.t("Find in GIF search"),
                     L10n.t("Press and hold a comment with a GIF and pick Find in GIF search to open Instagram's GIF "
                             + "search on that GIF's name, so you can send it or one like it.")));
+        }
+        if (frames) {
+            features.addPreference(toggle(context, Settings.FRAME_COMMENTS, L10n.t("Video frame in a photo comment"),
+                    L10n.t("Tap the photo button in a comment box under a video to pick its current frame, crop, zoom "
+                            + "and rotate it, and add it to your comment like a photo from your gallery.")));
         }
         if (reelMessages) {
             features.addPreference(toggle(context, Settings.SHOW_CHAT_REEL_MESSAGES, L10n.t("Show the message sent with a reel"),

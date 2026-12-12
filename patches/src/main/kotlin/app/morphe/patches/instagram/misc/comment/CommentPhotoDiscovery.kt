@@ -51,6 +51,7 @@ internal data class CommentPhotoPlan(
     val gifName: MethodReference? = null, val gifPick: GifPickPlan? = null,
     /** HushGram-X's Find in GIF search, which reads the GIF's name and needs the GIF reply's selection. */
     val gifSearch: GifSearchPlan? = null,
+    val frame: FramePlan? = null,
 )
 
 /**
@@ -164,7 +165,7 @@ internal fun BytecodePatchContext.findCommentPhoto(): CommentPhotoPlan = discove
     val gifName = commentGifNameOrNull(classes)
     CommentPhotoPlan(surface, gif, info, media, kind, mediaGif, videoVersions, videoDuration, photo, icon, label, images,
         author, gifModel, gifReply, gifName, gifReply?.let { gifPickOrNull(it, classes) },
-        gifReply?.takeIf { gifName != null }?.let { gifSearchOrNull(it, classes) })
+        gifReply?.takeIf { gifName != null }?.let { gifSearchOrNull(it, classes) }, frameCommentOrNull(classes))
 }
 
 /**
@@ -257,6 +258,7 @@ internal fun BytecodePatchContext.applyCommentPhoto(plan: CommentPhotoPlan) = di
     plan.gifReply?.let { applyGifReply(surface, it) }
     plan.gifPick?.let { applyGifPick(it) }
     plan.gifSearch?.let { applyGifSearch(it) }
+    plan.frame?.let { applyFrameComment(it) }
     plan.images()
 }
 

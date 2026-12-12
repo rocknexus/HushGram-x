@@ -9,6 +9,7 @@ lists what HushGram-X adds; everything HushGram itself does is in [README.md](RE
 | [HushGram-X features in settings](#hushgram-x-features-in-settings) | 1.1.0 | One settings section for everything on this list |
 | [Find in GIF search](#find-in-gif-search) | 1.1.0 | Open Instagram's GIF search on a comment GIF's name |
 | [Messages sent with reels](#messages-sent-with-reels) | 1.1.2 | See what someone wrote with a reel while you watch it |
+| [Video frame in a photo comment](#video-frame-in-a-photo-comment) | 1.2.0 | Comment with the video's current frame, cropped, zoomed or turned |
 
 **Install:** in Morphe Manager, go to **Sources > + > Remote** and add `github.com/rocknexus/HushGram-x`,
 or get `hushgram-x-<version>.mpp` from [Releases](https://github.com/rocknexus/HushGram-x/releases)
@@ -19,6 +20,7 @@ and add it under **Sources > + > Local**. Use it as your only Instagram source.
 
 | HushGram-X | Based on HushGram | Instagram |
 | --- | --- | --- |
+| 1.2.0 | 0.0.23 | 457.0.0.55.73 |
 | 1.1.2 | 0.0.23 | 457.0.0.55.73 |
 | 1.1.1 | 0.0.23 | 457.0.0.55.73 |
 | 1.1.0 | 0.0.23 | 457.0.0.55.73 |
@@ -91,6 +93,29 @@ reel while you watch it from the chat, including as you swipe through the chat's
   HushGram settings > HushGram-X features.
 - **Code:** `extensions/instagram/.../direct/ChatReelsNotice.java` (the parts marked HushGram-X) and
   the `textOf` bridge in `patches/.../direct/reels/SwipeChatReelsPatch.kt`.
+
+</details>
+
+## Video frame in a photo comment
+
+Open the comments under a video and tap the photo button in the comment box. Pick **This video's
+frame** to grab what the video shows right then, edit it, and tap **Use** to add it to your comment
+like a photo from your gallery. **Photo from your gallery** opens Instagram's gallery as usual.
+
+<details>
+<summary>Details</summary>
+
+- **Editor:** drag the frame's corners or edges to crop, pinch to zoom and turn, drag to move, and
+  double tap to zoom in or back out. Buttons turn it a quarter, flip it, pick a crop shape (Free,
+  Square, 4:5, 16:9, 9:16), zoom in and out, and reset.
+- **Where:** only where Instagram shows the photo button, which the video's owner decides. With no
+  video on screen the button opens the gallery straight away.
+- **Sending:** the photo goes up the stock way, as a photo comment, so nothing goes anywhere new.
+  The edited frame is kept in Instagram's cache (the newest 5), not in your gallery.
+- **Needs:** the **Save comment photo** patch, which this feature is part of. On by default; the
+  switch is in HushGram settings > HushGram-X features.
+- **Code:** `extensions/instagram/.../comment/FrameComment.java`, `FrameEditor.java` and
+  `patches/.../misc/comment/CommentFrameDiscovery.kt`.
 
 </details>
 

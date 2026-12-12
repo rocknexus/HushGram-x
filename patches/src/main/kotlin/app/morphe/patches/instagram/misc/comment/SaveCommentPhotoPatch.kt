@@ -52,6 +52,8 @@ val saveCommentPhotoPatch = bytecodePatch(
         "animated instead of as a still. Favorite comment GIFs keeps GIFs you like in a list on your phone, " +
         "to send again as a reply from any comment's menu. Find in GIF search (HushGram-X) opens Instagram's GIF " +
         "search on a comment GIF's name, to find it and GIFs like it, with its switch under HushGram-X features. " +
+        "Video frame in a photo comment (HushGram-X) lets the comment box's photo button use the video's current " +
+        "frame, cropped, zoomed or turned in a small editor, where Instagram offers photo comments. " +
         "Starts off. Turn it on in HushGram settings > Comments.",
     default = true,
 ) {
@@ -64,6 +66,7 @@ val saveCommentPhotoPatch = bytecodePatch(
         requireStatusMethod(GIF_NAME_STATUS)
         requireStatusMethod(GIF_PICK_STATUS)
         requireStatusMethod(GIF_SEARCH_STATUS)
+        requireStatusMethod(FRAME_STATUS)
         val photo = findCommentPhoto()
         applyCommentPhoto(photo)
         enableStatus("commentPhoto")
@@ -71,5 +74,6 @@ val saveCommentPhotoPatch = bytecodePatch(
         if (photo.gifName != null) enableStatus(GIF_NAME_STATUS)
         if (photo.gifPick != null) enableStatus(GIF_PICK_STATUS)
         if (photo.gifSearch != null) enableStatus(GIF_SEARCH_STATUS)
+        if (photo.frame != null) enableStatus(FRAME_STATUS)
     }
 }

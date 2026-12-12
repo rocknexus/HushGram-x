@@ -588,6 +588,13 @@ public enum PatchFamily {
                 && commentAuthorInBuild();
     }
 
+    /** Whether this build has HushGram-X's video frame in a photo comment, part of Save comment photo. */
+    public static boolean commentFrameInBuild() {
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(COMMENT_PHOTO);
+        return COMMENT_PHOTO.inBuild() && SettingsStatus.commentFrame();
+    }
+
     /** Whether a test says this build keeps favorite comment GIFs, instead of asking {@link SettingsStatus}. */
     @Nullable
     static volatile Boolean commentGifFavoritesForTests;
